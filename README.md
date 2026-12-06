@@ -2,4 +2,4 @@
 
 ## Live Website
 
-[click here to view website](https:///C:/Users/yuvas/Downloads/synapse-hackathon%20(1).html)
+[click here to view website](https://yuvasri250412.github.io/Trivora_proh/)
