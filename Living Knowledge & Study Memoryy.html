@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<!-- saved from url=(0061)file:///C:/Users/yuvas/Downloads/synapse-hackathon%20(3).html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDgxMjg4NjI2NDQwNTI0Mzc5NSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzNmNmM0MjgyZjViM2IwOWNfc3luYXBzZS5odG1sLTg4MSJ9LCJleHAiOjE3OTY1MzE5NTUsImlhdCI6MTc5NjUyODM1NSwiYWxnIjoiUlMyNTYifQ.EOksyS_hFY6GbLOjP7ozqRaPy634xPg0_gx_XlZQV6xlrUDcc8doKHstolGTfWTmmhREaw2IOAU6WZMcGr830D5v9tvhci8kDmKxpVOh43rLTOfHoFNumKmyPbjzWiCW47rHGFFLrzYt_PInB3J0cBCQ_26JjUOuYzmk0yc71zunpzCQODhGWZ3L-UjSGyk9_SASES_w-bmsyUaIXtVzYyHxSQj6b53W4DXEGXMkr2ltZsvnpyp9j-nlyRu7-sgU-VVG6vOrcSDyJ3Sxp6kGJ-atKvzqdo0XLedPYyBIHzBmZapYSHODPuV3nXVTtFzq9KN5DAAb1SmYwGWIYnvimQ","c_3f6c4282f5b3b09c_synapse.html-881")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synapse — Living Knowledge &amp; Study Memory</title>
+  <script src="./Living Knowledge &amp; Study Memoryy_files/saved_resource"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./Living Knowledge &amp; Study Memoryy_files/css2" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-3\.5{left:0.875rem}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-1\/2{top:50%}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2\.5{margin-bottom:0.625rem}.ml-3{margin-left:0.75rem}.mt-3\.5{margin-top:0.875rem}.mt-4{margin-top:1rem}.mb-1\.5{margin-bottom:0.375rem}.mt-1{margin-top:0.25rem}.mt-0\.5{margin-top:0.125rem}.line-clamp-3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.line-clamp-1{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-\[68vh\]{max-height:68vh}.max-h-\[75vh\]{max-height:75vh}.min-h-screen{min-height:100vh}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-5\/6{width:83.333333%}.w-9{width:2.25rem}.w-auto{width:auto}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-1{gap:0.25rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-700\/40{background-color:rgb(51 65 85 / 0.4)}.bg-slate-700\/50{background-color:rgb(51 65 85 / 0.5)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.pb-3{padding-bottom:0.75rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pr-9{padding-right:2.25rem}.pt-2{padding-top:0.5rem}.pt-1{padding-top:0.25rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.font-medium{font-weight:500}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:border-indigo-500\/50:hover{border-color:rgb(99 102 241 / 0.5)}.hover\:border-sky-400\/60:hover{border-color:rgb(56 189 248 / 0.6)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-rose-500\/25:hover{background-color:rgb(244 63 94 / 0.25)}.hover\:text-indigo-400:hover{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}.group:hover .group-hover\:scale-105{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:h-32{height:8rem}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.left-3\.5{left:0.875rem}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-1\/2{top:50%}.z-20{z-index:20}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2\.5{margin-bottom:0.625rem}.ml-3{margin-left:0.75rem}.mt-1{margin-top:0.25rem}.mt-3\.5{margin-top:0.875rem}.mt-4{margin-top:1rem}.mb-1\.5{margin-bottom:0.375rem}.line-clamp-3{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-28{height:7rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.max-h-\[68vh\]{max-height:68vh}.max-h-\[75vh\]{max-height:75vh}.min-h-screen{min-height:100vh}.w-4{width:1rem}.w-48{width:12rem}.w-5{width:1.25rem}.w-5\/6{width:83.333333%}.w-9{width:2.25rem}.w-auto{width:auto}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-1{gap:0.25rem}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-black\/70{background-color:rgb(0 0 0 / 0.7)}.bg-black\/80{background-color:rgb(0 0 0 / 0.8)}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-slate-700\/40{background-color:rgb(51 65 85 / 0.4)}.bg-slate-700\/50{background-color:rgb(51 65 85 / 0.5)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-indigo-500\/15{background-color:rgb(99 102 241 / 0.15)}.object-contain{object-fit:contain}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-8{padding-top:2rem;padding-bottom:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.pb-3{padding-bottom:0.75rem}.pl-10{padding-left:2.5rem}.pr-4{padding-right:1rem}.pr-9{padding-right:2.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[11px\]{font-size:11px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.placeholder-slate-500::placeholder{--tw-placeholder-opacity:1;color:rgb(100 116 139 / var(--tw-placeholder-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-600\/20{--tw-shadow-color:rgb(79 70 229 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:border-indigo-500\/50:hover{border-color:rgb(99 102 241 / 0.5)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-indigo-400:hover{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}</style></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Navigation Bar with Always-Visible Download Option -->
+  <header id="appHeader" class="border-b bg-slate-950/90 border-slate-800 sticky top-0 z-20 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center shadow-md shadow-indigo-600/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Synapse</h1>
+          <p id="headerSubtitle" class="text-xs text-slate-400">Summaries, images, PDFs &amp; PPT slides for any topic</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Prominent Download App Button -->
+        <button id="downloadAppBtn" type="button" title="Download standalone HTML file for any laptop" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span>Download App</span>
+        </button>
+
+        <button id="openAddModalBtn" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          <span>Add Note</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="Toggle theme" class="p-2 rounded-xl border bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800 transition-colors">
+          <svg id="sunIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Topic Search Card -->
+    <section id="searchCard" class="p-5 sm:p-6 rounded-2xl border bg-slate-900 border-slate-800">
+      <label for="topicInput" class="block text-sm font-semibold mb-2.5">
+        What topic do you want to learn or find?
+      </label>
+
+      <form id="searchForm" class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input id="topicInput" type="text" placeholder="Type any topic (e.g., Deadlock, Photosynthesis, Binary Search, Machine Learning)..." class="w-full pl-10 pr-9 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-950 border-slate-700 text-white placeholder-slate-500">
+          <button id="clearSearchBtn" type="button" aria-label="Clear topic" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-indigo-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button id="submitBtn" type="submit" class="px-5 py-3 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 shrink-0 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+          </svg>
+          <span id="submitBtnText">Get Info</span>
+        </button>
+      </form>
+
+      <!-- One-Click Quick Topics -->
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <span id="tryLabel" class="text-xs text-slate-400">Try a topic:</span>
+        <div id="quickTopicsContainer" class="flex flex-wrap gap-2"><button type="button" onclick="handleSearchTopic('Deadlock in Operating Systems')" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50">Deadlock in Operating Systems</button><button type="button" onclick="handleSearchTopic('Photosynthesis Process')" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50">Photosynthesis Process</button><button type="button" onclick="handleSearchTopic('Binary Search Algorithm')" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50">Binary Search Algorithm</button><button type="button" onclick="handleSearchTopic('Machine Learning')" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50">Machine Learning</button></div>
+      </div>
+    </section>
+
+    <!-- Status / Toast Banner -->
+    <div id="toastBanner" class="hidden p-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs sm:text-sm flex items-center justify-between">
+      <span id="toastText"></span>
+      <button type="button" onclick="document.getElementById('toastBanner').classList.add('hidden')" class="text-emerald-300 hover:text-white ml-3">✕</button>
+    </div>
+
+    <!-- Fast Loading Skeleton -->
+    <div id="loadingCard" class="p-6 rounded-2xl border bg-slate-900 border-slate-800 space-y-3 animate-pulse hidden">
+      <div class="h-5 w-48 rounded bg-slate-700/50"></div>
+      <div class="h-4 w-full rounded bg-slate-700/40"></div>
+      <div class="h-4 w-5/6 rounded bg-slate-700/40"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+        <div class="h-28 rounded-xl bg-slate-700/40"></div>
+        <div class="h-28 rounded-xl bg-slate-700/40"></div>
+        <div class="h-28 rounded-xl bg-slate-700/40"></div>
+      </div>
+    </div>
+
+    <!-- Topic Result Card (Summary + 4-6 On-Screen Images + PPTs + PDFs) -->
+    <section id="resultSection" class="p-5 sm:p-6 rounded-2xl border border-indigo-500/40 bg-slate-900 space-y-5 hidden"></section>
+
+    <!-- Saved Notes Memory Section -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 id="notesHeading" class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Saved Memory Notes (4)</h2>
+        <button id="showAllNotesBtn" type="button" class="text-xs text-indigo-400 hover:underline hidden">
+          Show all notes
+        </button>
+      </div>
+      <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div onclick="handleSearchTopic('Operating Systems — Deadlock Conditions')" class="p-4 rounded-2xl border cursor-pointer transition-all hover:border-indigo-500/50 bg-slate-900 border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">
+                Operating Systems
+              </span>
+              <span class="text-[11px] text-slate-400">Lecture Note</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1">Operating Systems — Deadlock Conditions</h3>
+            <p class="text-xs leading-relaxed line-clamp-3 text-slate-400">Deadlock occurs when 4 conditions hold simultaneously: 1) Mutual Exclusion, 2) Hold and Wait, 3) No Preemption, and 4) Circular Wait. Prevention breaks at least one condition.</p>
+          </div>
+          <div onclick="handleSearchTopic('CS301 Midterm Exam Schedule (Updated)')" class="p-4 rounded-2xl border cursor-pointer transition-all hover:border-indigo-500/50 bg-slate-900 border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">
+                Exam Schedule
+              </span>
+              <span class="text-[11px] text-slate-400">Announcement</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1">CS301 Midterm Exam Schedule (Updated)</h3>
+            <p class="text-xs leading-relaxed line-clamp-3 text-slate-400">Final update: CS301 Midterm exam is scheduled for December 16. Syllabus covers Process Scheduling, Deadlocks, and Virtual Memory (Demand Paging &amp; LRU).</p>
+          </div>
+          <div onclick="handleSearchTopic('Virtual Memory &amp; Page Replacement (LRU vs FIFO)')" class="p-4 rounded-2xl border cursor-pointer transition-all hover:border-indigo-500/50 bg-slate-900 border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">
+                Operating Systems
+              </span>
+              <span class="text-[11px] text-slate-400">Study Guide</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1">Virtual Memory &amp; Page Replacement (LRU vs FIFO)</h3>
+            <p class="text-xs leading-relaxed line-clamp-3 text-slate-400">Demand paging loads pages into RAM only when needed. FIFO suffers from Belady’s Anomaly, whereas Least Recently Used (LRU) evicts the oldest unused page and avoids the anomaly.</p>
+          </div>
+          <div onclick="handleSearchTopic('Binary Search Algorithm Complexity')" class="p-4 rounded-2xl border cursor-pointer transition-all hover:border-indigo-500/50 bg-slate-900 border-slate-800">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">
+                Algorithms
+              </span>
+              <span class="text-[11px] text-slate-400">Study Guide</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1">Binary Search Algorithm Complexity</h3>
+            <p class="text-xs leading-relaxed line-clamp-3 text-slate-400">Binary Search works on sorted arrays by repeatedly dividing the search interval in half. Time Complexity: O(log n), Space Complexity: O(1) iterative.</p>
+          </div></div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Image Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800">
+        <p id="lightboxTitle" class="text-xs sm:text-sm font-semibold text-white truncate pr-4"></p>
+        <button id="closeLightboxBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center p-4 max-h-[75vh]">
+        <img id="lightboxImg" src="file:///C:/Users/yuvas/Downloads/synapse-hackathon%20(3).html" alt="" class="max-h-[68vh] w-auto object-contain rounded-lg">
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Note Modal -->
+  <div id="addNoteModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="addNoteCard" class="w-full max-w-md rounded-2xl border p-5 sm:p-6 shadow-xl bg-slate-900 border-slate-700">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <span class="text-indigo-400">+</span>
+          <span>Save a New Note</span>
+        </h3>
+        <button id="closeAddModalBtn" type="button" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="addNoteForm" class="mt-4 space-y-3.5">
+        <div>
+          <label class="text-xs font-semibold block mb-1 text-slate-400">Title</label>
+          <input id="newNoteTitle" type="text" required="" placeholder="e.g., Database Normalization (1NF, 2NF, 3NF)" class="w-full px-3 py-2 rounded-xl border text-sm bg-slate-950 border-slate-700 text-white">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold block mb-1 text-slate-400">Subject / Topic</label>
+          <input id="newNoteTopic" type="text" placeholder="e.g., DBMS" class="w-full px-3 py-2 rounded-xl border text-sm bg-slate-950 border-slate-700 text-white">
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold block mb-1 text-slate-400">Important Information</label>
+          <textarea id="newNoteContent" rows="4" required="" placeholder="Write or paste the key points you want to remember..." class="w-full px-3 py-2 rounded-xl border text-sm bg-slate-950 border-slate-700 text-white"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelAddModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-700 text-slate-300">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">
+            Save Note
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & INITIAL DATA
+    // =========================================================================
+    const STORAGE_KEY = 'synapse_saved_notes_v2';
+    const DEFAULT_NOTES = [
+      {
+        id: 'note-1',
+        title: 'Operating Systems — Deadlock Conditions',
+        topic: 'Operating Systems',
+        content:
+          'Deadlock occurs when 4 conditions hold simultaneously: 1) Mutual Exclusion, 2) Hold and Wait, 3) No Preemption, and 4) Circular Wait. Prevention breaks at least one condition.',
+        source: 'Lecture Note'
+      },
+      {
+        id: 'note-2',
+        title: 'CS301 Midterm Exam Schedule (Updated)',
+        topic: 'Exam Schedule',
+        content:
+          'Final update: CS301 Midterm exam is scheduled for December 16. Syllabus covers Process Scheduling, Deadlocks, and Virtual Memory (Demand Paging & LRU).',
+        source: 'Announcement'
+      },
+      {
+        id: 'note-3',
+        title: 'Virtual Memory & Page Replacement (LRU vs FIFO)',
+        topic: 'Operating Systems',
+        content:
+          'Demand paging loads pages into RAM only when needed. FIFO suffers from Belady’s Anomaly, whereas Least Recently Used (LRU) evicts the oldest unused page and avoids the anomaly.',
+        source: 'Study Guide'
+      },
+      {
+        id: 'note-4',
+        title: 'Binary Search Algorithm Complexity',
+        topic: 'Algorithms',
+        content:
+          'Binary Search works on sorted arrays by repeatedly dividing the search interval in half. Time Complexity: O(log n), Space Complexity: O(1) iterative.',
+        source: 'Study Guide'
+      }
+    ];
+
+    const QUICK_TOPICS = [
+      'Deadlock in Operating Systems',
+      'Photosynthesis Process',
+      'Binary Search Algorithm',
+      'Machine Learning'
+    ];
+
+    let darkMode = true;
+    let notes = loadNotes();
+    let activeTopic = '';
+    let currentResult = null;
+
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_NOTES];
+    }
+
+    function saveNotesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // FAST TIMEOUT FETCH HELPER (NEVER HANGS FOR LONG)
+    // =========================================================================
+    async function fetchWithTimeout(url, ms = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    // =========================================================================
+    // FETCH 4 TO 6 RELEVANT IMAGES FROM WIKIPEDIA & WIKIMEDIA COMMONS
+    // =========================================================================
+    async function fetchTopicImages(topicQuery) {
+      const results = [];
+      const seenUrls = new Set();
+
+      try {
+        const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+          topicQuery
+        )}&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+        const wikiRes = await fetchWithTimeout(wikiUrl, 4000);
+        if (wikiRes.ok) {
+          const wikiData = await wikiRes.json();
+          const pages = Object.values(wikiData?.query?.pages || {});
+          for (const p of pages) {
+            if (p?.thumbnail?.source && !seenUrls.has(p.thumbnail.source)) {
+              seenUrls.add(p.thumbnail.source);
+              results.push({
+                title: p.title || topicQuery,
+                url: p.thumbnail.source
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (results.length < 6) {
+        try {
+          const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(
+            topicQuery + ' diagram'
+          )}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`;
+          const commonsRes = await fetchWithTimeout(commonsUrl, 4000);
+          if (commonsRes.ok) {
+            const commonsData = await commonsRes.json();
+            const pages = Object.values(commonsData?.query?.pages || {});
+            for (const p of pages) {
+              const info = p?.imageinfo?.[0];
+              const imgUrl = info?.thumburl || info?.url;
+              if (
+                imgUrl &&
+                /\.(jpg|jpeg|png|svg|webp)/i.test(imgUrl) &&
+                !seenUrls.has(imgUrl)
+              ) {
+                seenUrls.add(imgUrl);
+                results.push({
+                  title: (p.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, ''),
+                  url: imgUrl
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      const fallbackLabels = [
+        `${topicQuery} — Overview Diagram`,
+        `${topicQuery} — Architecture & Flow`,
+        `${topicQuery} — Core Components`,
+        `${topicQuery} — Visual Summary`
+      ];
+      let idx = 0;
+      while (results.length < 4 && idx < fallbackLabels.length) {
+        const label = fallbackLabels[idx++];
+        results.push({
+          title: label,
+          url: `https://placehold.co/600x400/1e1b4b/a5b4fc?text=${encodeURIComponent(label)}`
+        });
+      }
+
+      return results.slice(0, 6);
+    }
+
+    // =========================================================================
+    // INSTANT TOPIC LOOKUP (SUMMARY + IMAGES + PPTs + PDFs)
+    // =========================================================================
+    async function fetchTopicData(topicQuery) {
+      const cleaned = topicQuery.trim();
+      const words = cleaned.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+      const localMatches = notes.filter((n) => {
+        const hay = `${n.title} ${n.topic} ${n.content}`.toLowerCase();
+        return hay.includes(cleaned.toLowerCase()) || words.some((w) => hay.includes(w));
+      });
+
+      let bestTitle = cleaned;
+      let summaryText = '';
+
+      try {
+        const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
+          cleaned
+        )}&srlimit=1&format=json&origin=*`;
+        const searchRes = await fetchWithTimeout(searchUrl, 4000);
+        if (searchRes.ok) {
+          const searchJson = await searchRes.json();
+          if (searchJson?.query?.search?.[0]?.title) {
+            bestTitle = searchJson.query.search[0].title;
+          }
+        }
+
+        const sumUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(bestTitle)}`;
+        const sumRes = await fetchWithTimeout(sumUrl, 4000);
+        if (sumRes.ok) {
+          const sumJson = await sumRes.json();
+          if (sumJson?.extract) {
+            summaryText = sumJson.extract;
+          }
+        }
+      } catch (e) {}
+
+      if (!summaryText) {
+        summaryText =
+          localMatches[0]?.content ||
+          `${cleaned} is a core subject covering key definitions, structural principles, and practical problem-solving methods.`;
+      }
+
+      const sentences = summaryText
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 20);
+
+      const directSummary = sentences.slice(0, 2).join(' ') || summaryText;
+      const keyPoints =
+        sentences.length > 1
+          ? sentences.slice(0, 4)
+          : [
+              `Core definition and fundamental rules of ${bestTitle}.`,
+              `Key components, mechanisms, and workflow steps in ${bestTitle}.`,
+              `Common real-world applications and exam questions.`
+            ];
+
+      const quickTip =
+        localMatches.length > 0
+          ? `From your saved note (${localMatches[0].title}): ${localMatches[0].content}`
+          : `Click any image below to inspect diagrams, or open the instant Slide Deck / PDF study sheet for revision.`;
+
+      // Fetch Images & Open-Access PDFs in parallel
+      const [images, openAlexPdfs] = await Promise.all([
+        fetchTopicImages(bestTitle),
+        (async () => {
+          try {
+            const oaUrl = `https://api.openalex.org/works?search=${encodeURIComponent(
+              bestTitle
+            )}&filter=is_oa:true&per-page=2`;
+            const oaRes = await fetchWithTimeout(oaUrl, 3500);
+            if (!oaRes.ok) return [];
+            const oaJson = await oaRes.json();
+            return (oaJson?.results || []).map((work) => ({
+              title: work.title || `${bestTitle} Research Paper`,
+              description: `Open-access academic paper (${work.publication_year || 'Recent'}) • Cited by ${work.cited_by_count || 0}`,
+              pages: 'Open PDF',
+              url:
+                work?.best_oa_location?.pdf_url ||
+                work?.open_access?.oa_url ||
+                `https://www.google.com/search?q=${encodeURIComponent(
+                  (work.title || bestTitle) + ' filetype:pdf'
+                )}`
+            }));
+          } catch (e) {
+            return [];
+          }
+        })()
+      ]);
+
+      const recommendedPdfs =
+        openAlexPdfs.length > 0
+          ? openAlexPdfs
+          : [
+              {
+                title: `${bestTitle} — Lecture Notes & Reference PDF`,
+                description: 'Comprehensive academic overview, definitions, and worked examples.',
+                pages: '14 pages',
+                url: `https://www.google.com/search?q=${encodeURIComponent(
+                  `${bestTitle} lecture notes filetype:pdf`
+                )}`
+              },
+              {
+                title: `${bestTitle} — Quick Revision Cheat Sheet`,
+                description: 'Condensed summary of core rules, formulas, and key points.',
+                pages: '4 pages',
+                url: `https://www.google.com/search?q=${encodeURIComponent(
+                  `${bestTitle} cheat sheet summary filetype:pdf`
+                )}`
+              }
+            ];
+
+      const recommendedPpts = [
+        {
+          title: `${bestTitle} — University Lecture Slides (PPT)`,
+          description: 'Structured classroom slide deck covering fundamentals and diagrams.',
+          slidesCount: '18 slides',
+          url: `https://www.google.com/search?q=${encodeURIComponent(
+            `${bestTitle} lecture presentation filetype:ppt OR filetype:pptx`
+          )}`
+        },
+        {
+          title: `${bestTitle} — Visual Seminar Presentation`,
+          description: 'Step-by-step visual walkthrough for fast revision and presentations.',
+          slidesCount: '12 slides',
+          url: `https://www.google.com/search?q=${encodeURIComponent(
+            `${bestTitle} slides filetype:pptx`
+          )}`
+        }
+      ];
+
+      return {
+        topicTitle: bestTitle,
+        directSummary,
+        keyPoints,
+        quickTip,
+        images,
+        recommendedPpts,
+        recommendedPdfs
+      };
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderQuickTopics() {
+      const container = document.getElementById('quickTopicsContainer');
+      container.innerHTML = QUICK_TOPICS.map((topic) => {
+        const isActive = activeTopic.toLowerCase() === topic.toLowerCase();
+        const cls = isActive
+          ? 'bg-indigo-600 border-indigo-500 text-white'
+          : darkMode
+          ? 'bg-slate-950 border-slate-800 text-slate-300 hover:border-indigo-500/50'
+          : 'bg-slate-100 border-slate-200 text-slate-700 hover:border-indigo-400';
+        return `<button type="button" onclick="handleSearchTopic('${escapeHtml(
+          topic
+        )}')" class="px-3 py-1 rounded-lg text-xs font-medium border transition-colors ${cls}">${escapeHtml(
+          topic
+        )}</button>`;
+      }).join('');
+    }
+
+    function renderSavedNotes() {
+      const q = document.getElementById('topicInput').value.trim().toLowerCase();
+      const words = q.split(/\s+/).filter((w) => w.length > 2);
+      const filtered = !q
+        ? notes
+        : notes.filter((n) => {
+            const hay = `${n.title} ${n.topic} ${n.content}`.toLowerCase();
+            return hay.includes(q) || words.some((w) => hay.includes(w));
+          });
+
+      const heading = document.getElementById('notesHeading');
+      const showAllBtn = document.getElementById('showAllNotesBtn');
+      if (q) {
+        heading.textContent = `Matching Saved Notes (${filtered.length})`;
+        showAllBtn.classList.remove('hidden');
+      } else {
+        heading.textContent = `Your Saved Memory Notes (${notes.length})`;
+        showAllBtn.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('notesGrid');
+      const cardBg = darkMode
+        ? 'bg-slate-900 border-slate-800'
+        : 'bg-white border-slate-200 shadow-sm';
+      const muted = darkMode ? 'text-slate-400' : 'text-slate-600';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 p-6 rounded-2xl border text-center ${cardBg}">
+            <p class="text-sm font-medium">No saved notes match "${escapeHtml(q)}" yet.</p>
+            <p class="text-xs mt-1 ${muted}">Click <strong>Get Info</strong> above to generate a summary and save it to your notes.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (note) => `
+          <div onclick="handleSearchTopic('${escapeHtml(
+            note.title
+          )}')" class="p-4 rounded-2xl border cursor-pointer transition-all hover:border-indigo-500/50 ${cardBg}">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300">
+                ${escapeHtml(note.topic)}
+              </span>
+              <span class="text-[11px] ${muted}">${escapeHtml(note.source)}</span>
+            </div>
+            <h3 class="text-sm font-bold mb-1">${escapeHtml(note.title)}</h3>
+            <p class="text-xs leading-relaxed line-clamp-3 ${muted}">${escapeHtml(note.content)}</p>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderResultCard(data) {
+      currentResult = data;
+      const section = document.getElementById('resultSection');
+      const muted = darkMode ? 'text-slate-400' : 'text-slate-600';
+      const subBox = darkMode
+        ? 'bg-slate-950/80 border-slate-800'
+        : 'bg-slate-50 border-slate-200';
+      const tipBox = darkMode
+        ? 'bg-slate-950/70 border-slate-800 text-slate-300'
+        : 'bg-slate-100 border-slate-200 text-slate-700';
+
+      const pointsHtml = data.keyPoints
+        .map(
+          (pt) => `
+          <li class="flex items-start gap-2.5 text-sm">
+            <span class="text-indigo-400 font-bold mt-0.5">✓</span>
+            <span>${escapeHtml(pt)}</span>
+          </li>`
+        )
+        .join('');
+
+      const imagesHtml = data.images
+        .map(
+          (img) => `
+          <button
+            type="button"
+            onclick="openLightbox('${escapeHtml(img.url)}', '${escapeHtml(img.title)}')"
+            class="group text-left rounded-xl border overflow-hidden transition-all hover:border-sky-400/60 ${subBox}"
+          >
+            <div class="relative h-28 sm:h-32 w-full bg-slate-900 overflow-hidden">
+              <img
+                src="${escapeHtml(img.url)}"
+                alt="${escapeHtml(img.title)}"
+                onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e1b4b/a5b4fc?text=${encodeURIComponent(
+                  img.title || data.topicTitle
+                )}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+              />
+            </div>
+            <div class="p-2">
+              <p class="text-[11px] font-medium line-clamp-1">${escapeHtml(img.title)}</p>
+            </div>
+          </button>`
+        )
+        .join('');
+
+      const pptsHtml = data.recommendedPpts
+        .map(
+          (ppt) => `
+          <div class="p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${subBox}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-amber-400">PPT / SLIDES</span>
+                <span class="text-[11px] ${muted}">${escapeHtml(ppt.slidesCount)}</span>
+              </div>
+              <h4 class="text-xs sm:text-sm font-semibold mt-1">${escapeHtml(ppt.title)}</h4>
+              <p class="text-xs mt-0.5 line-clamp-2 ${muted}">${escapeHtml(ppt.description)}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <a
+                href="${escapeHtml(ppt.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition-colors"
+              >
+                <span>Find PPT ↗</span>
+              </a>
+              <button
+                type="button"
+                onclick="openSlideDeck('${escapeHtml(ppt.title)}')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+                  darkMode
+                    ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-200'
+                }"
+              >
+                View Slides
+              </button>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      const pdfsHtml = data.recommendedPdfs
+        .map(
+          (pdf) => `
+          <div class="p-3.5 rounded-xl border flex flex-col justify-between gap-2.5 ${subBox}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-rose-400">PDF</span>
+                <span class="text-[11px] ${muted}">${escapeHtml(pdf.pages)}</span>
+              </div>
+              <h4 class="text-xs sm:text-sm font-semibold mt-1">${escapeHtml(pdf.title)}</h4>
+              <p class="text-xs mt-0.5 line-clamp-2 ${muted}">${escapeHtml(pdf.description)}</p>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <a
+                href="${escapeHtml(pdf.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition-colors"
+              >
+                <span>Find PDF ↗</span>
+              </a>
+              <button
+                type="button"
+                onclick="downloadStudyPdf('${escapeHtml(pdf.title)}')"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
+                  darkMode
+                    ? 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-200'
+                }"
+              >
+                Print PDF
+              </button>
+            </div>
+          </div>`
+        )
+        .join('');
+
+      section.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-indigo-400 font-bold">✦</span>
+            <h2 class="text-lg font-bold">${escapeHtml(data.topicTitle)}</h2>
+          </div>
+          <button
+            type="button"
+            onclick="saveCurrentResultToNotes()"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+          >
+            <span>Save to My Notes</span>
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base leading-relaxed">${escapeHtml(data.directSummary)}</p>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider ${muted}">Key Points You Need</h3>
+          <ul class="space-y-2">${pointsHtml}</ul>
+        </div>
+
+        <div class="p-3.5 rounded-xl border text-xs sm:text-sm ${tipBox}">
+          <span class="font-semibold text-indigo-400">Quick Tip / Example: </span>${escapeHtml(data.quickTip)}
+        </div>
+
+        <!-- On-Screen Relevant Images (4 to 6 Images) -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider ${muted}">Relevant Images & Diagrams (${data.images.length})</h3>
+            <a
+              href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(
+                data.topicTitle + ' labeled diagram'
+              )}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-semibold text-sky-400 hover:underline"
+            >More Images ↗</a>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${imagesHtml}</div>
+        </div>
+
+        <!-- Relevant PPT Presentations -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider ${muted}">Relevant PPT Presentations & Slide Decks</h3>
+            <button
+              type="button"
+              onclick="openSlideDeck('${escapeHtml(data.topicTitle)} — Slide Deck')"
+              class="text-xs font-semibold text-amber-400 hover:underline"
+            >Open Instant Slides</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${pptsHtml}</div>
+        </div>
+
+        <!-- Relevant PDFs & Study Documents -->
+        <div class="pt-3 border-t border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider ${muted}">Relevant PDFs & Study Documents</h3>
+            <button
+              type="button"
+              onclick="downloadStudyPdf('${escapeHtml(data.topicTitle)} — Complete Summary')"
+              class="text-xs font-semibold text-indigo-400 hover:underline"
+            >Save Summary as PDF</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${pdfsHtml}</div>
+        </div>
+      `;
+
+      section.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // USER ACTIONS (SEARCH, LIGHTBOX, SLIDES, PDF, SAVE NOTE, DOWNLOAD APP)
+    // =========================================================================
+    async function handleSearchTopic(topicStr) {
+      const cleaned = (topicStr || document.getElementById('topicInput').value).trim();
+      if (!cleaned) return;
+
+      document.getElementById('topicInput').value = cleaned;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      activeTopic = cleaned;
+      renderQuickTopics();
+      renderSavedNotes();
+
+      const loadingCard = document.getElementById('loadingCard');
+      const resultSection = document.getElementById('resultSection');
+      const submitBtnText = document.getElementById('submitBtnText');
+
+      loadingCard.classList.remove('hidden');
+      resultSection.classList.add('hidden');
+      submitBtnText.textContent = 'Finding...';
+
+      try {
+        const data = await fetchTopicData(cleaned);
+        renderResultCard(data);
+      } finally {
+        loadingCard.classList.add('hidden');
+        submitBtnText.textContent = 'Get Info';
+      }
+    }
+
+    function openLightbox(url, title) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxTitle').textContent = title;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function saveCurrentResultToNotes() {
+      if (!currentResult) return;
+      const exists = notes.some(
+        (n) => n.title.toLowerCase() === currentResult.topicTitle.toLowerCase()
+      );
+      if (exists) {
+        showToast('This topic is already saved in your notes.');
+        return;
+      }
+      notes.unshift({
+        id: 'note-' + Date.now(),
+        title: currentResult.topicTitle,
+        topic: currentResult.topicTitle,
+        content: `${currentResult.directSummary} Key points: ${currentResult.keyPoints.join(' • ')}`,
+        source: 'Saved Topic Summary'
+      });
+      saveNotesToStorage();
+      renderSavedNotes();
+      showToast(`Saved "${currentResult.topicTitle}" to your notes!`);
+    }
+
+    function downloadStudyPdf(pdfTitle) {
+      if (!currentResult) return;
+      const win = window.open('', '_blank', 'width=800,height=900');
+      if (!win) return;
+      const pts = currentResult.keyPoints
+        .map((p) => `<li style="margin-bottom:8px;">${escapeHtml(p)}</li>`)
+        .join('');
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head><title>${escapeHtml(pdfTitle)}</title>
+            <style>
+              body { font-family: system-ui, sans-serif; color: #0f172a; padding: 40px; max-width: 720px; margin: 0 auto; line-height: 1.6; }
+              .badge { display: inline-block; background: #e0e7ff; color: #3730a3; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+              .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px 16px; margin-top: 20px; font-size: 14px; }
+            </style>
+          </head>
+          <body>
+            <div class="badge">SYNAPSE STUDY SHEET • PDF EXPORT</div>
+            <h1>${escapeHtml(pdfTitle)}</h1>
+            <p>${escapeHtml(currentResult.directSummary)}</p>
+            <h2>Key Points</h2>
+            <ul>${pts}</ul>
+            <div class="box"><strong>Quick Tip:</strong> ${escapeHtml(currentResult.quickTip)}</div>
+            <script>window.onload = function() { window.print(); };<\/script>
+          </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function openSlideDeck(deckTitle) {
+      if (!currentResult) return;
+      const win = window.open('', '_blank', 'width=960,height=700');
+      if (!win) return;
+      const slides = [
+        {
+          heading: deckTitle,
+          sub: 'Generated Study Presentation Deck • Synapse',
+          body: currentResult.directSummary
+        },
+        ...currentResult.keyPoints.map((pt, i) => ({
+          heading: `Key Concept ${i + 1}`,
+          sub: currentResult.topicTitle,
+          body: pt
+        })),
+        {
+          heading: 'Summary & Quick Tip',
+          sub: currentResult.topicTitle,
+          body: currentResult.quickTip
+        }
+      ];
+      const slidesHtml = slides
+        .map(
+          (s, i) => `
+          <section class="slide">
+            <div class="slide-num">Slide ${i + 1} of ${slides.length}</div>
+            <div class="slide-sub">${escapeHtml(s.sub)}</div>
+            <h2>${escapeHtml(s.heading)}</h2>
+            <p>${escapeHtml(s.body)}</p>
+          </section>`
+        )
+        .join('');
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+          <head><title>${escapeHtml(deckTitle)}</title>
+            <style>
+              body { margin: 0; padding: 24px; background: #0f172a; font-family: system-ui, sans-serif; color: #f8fafc; }
+              .toolbar { max-width: 880px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; }
+              .btn { background: #f59e0b; color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+              .slide { max-width: 880px; min-height: 400px; margin: 0 auto 24px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid #334155; border-radius: 16px; padding: 48px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+              .slide-num { font-size: 12px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+              .slide-sub { font-size: 14px; color: #fbbf24; font-weight: 600; margin-bottom: 12px; }
+              h2 { font-size: 30px; margin: 0 0 18px; color: #fff; }
+              p { font-size: 19px; line-height: 1.6; color: #cbd5e1; margin: 0; }
+              @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } }
+            </style>
+          </head>
+          <body>
+            <div class="toolbar">
+              <strong>Synapse Slide Deck (${slides.length} Slides)</strong>
+              <button class="btn" onclick="window.print()">Save Slides as PDF / Print</button>
+            </div>
+            ${slidesHtml}
+          </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    // Event Listeners
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleSearchTopic();
+    });
+
+    document.getElementById('topicInput').addEventListener('input', (e) => {
+      const val = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderSavedNotes();
+    });
+
+    function clearSearch() {
+      document.getElementById('topicInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('resultSection').classList.add('hidden');
+      activeTopic = '';
+      currentResult = null;
+      renderQuickTopics();
+      renderSavedNotes();
+    }
+
+    document.getElementById('clearSearchBtn').addEventListener('click', clearSearch);
+    document.getElementById('showAllNotesBtn').addEventListener('click', clearSearch);
+
+    // Lightbox Close
+    document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    });
+    document.getElementById('lightboxModal').addEventListener('click', (e) => {
+      if (e.target.id === 'lightboxModal') {
+        document.getElementById('lightboxModal').classList.add('hidden');
+      }
+    });
+
+    // Add Note Modal
+    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+      document.getElementById('addNoteModal').classList.remove('hidden');
+    });
+    document.getElementById('closeAddModalBtn').addEventListener('click', () => {
+      document.getElementById('addNoteModal').classList.add('hidden');
+    });
+    document.getElementById('cancelAddModalBtn').addEventListener('click', () => {
+      document.getElementById('addNoteModal').classList.add('hidden');
+    });
+    document.getElementById('addNoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('newNoteTitle').value.trim();
+      const topic = document.getElementById('newNoteTopic').value.trim() || 'General';
+      const content = document.getElementById('newNoteContent').value.trim();
+      if (!title || !content) return;
+
+      notes.unshift({
+        id: 'note-' + Date.now(),
+        title,
+        topic,
+        content,
+        source: 'Personal Note'
+      });
+      saveNotesToStorage();
+      renderSavedNotes();
+      document.getElementById('addNoteForm').reset();
+      document.getElementById('addNoteModal').classList.add('hidden');
+      showToast(`Saved note "${title}"!`);
+    });
+
+    // Theme Toggle
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      darkMode = !darkMode;
+      document.body.className = darkMode
+        ? 'bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200'
+        : 'bg-slate-50 text-slate-900 min-h-screen transition-colors duration-200';
+      document.getElementById('appHeader').className = darkMode
+        ? 'border-b bg-slate-950/90 border-slate-800 sticky top-0 z-20 backdrop-blur-md'
+        : 'border-b bg-white/90 border-slate-200 sticky top-0 z-20 backdrop-blur-md';
+      document.getElementById('searchCard').className = darkMode
+        ? 'p-5 sm:p-6 rounded-2xl border bg-slate-900 border-slate-800'
+        : 'p-5 sm:p-6 rounded-2xl border bg-white border-slate-200 shadow-sm';
+      document.getElementById('resultSection').className = darkMode
+        ? 'p-5 sm:p-6 rounded-2xl border border-indigo-500/40 bg-slate-900 space-y-5'
+        : 'p-5 sm:p-6 rounded-2xl border border-indigo-500/40 bg-white shadow-sm space-y-5';
+      document.getElementById('topicInput').className = darkMode
+        ? 'w-full pl-10 pr-9 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-950 border-slate-700 text-white placeholder-slate-500'
+        : 'w-full pl-10 pr-9 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400';
+      document.getElementById('sunIcon').classList.toggle('hidden', !darkMode);
+      document.getElementById('moonIcon').classList.toggle('hidden', darkMode);
+      renderQuickTopics();
+      renderSavedNotes();
+      if (currentResult) renderResultCard(currentResult);
+    });
+
+    // One-Click Download Standalone App File
+    document.getElementById('downloadAppBtn').addEventListener('click', () => {
+      const clone = document.documentElement.cloneNode(true);
+      const resSec = clone.querySelector('#resultSection');
+      if (resSec) {
+        resSec.innerHTML = '';
+        resSec.classList.add('hidden');
+      }
+      const loadSec = clone.querySelector('#loadingCard');
+      if (loadSec) loadSec.classList.add('hidden');
+      const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const encoded = 'data:text/html;charset=utf-8,' + encodeURIComponent(fullHtml);
+      const a = document.createElement('a');
+      a.setAttribute('href', encoded);
+      a.setAttribute('download', 'synapse-hackathon.html');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Downloaded synapse-hackathon.html! Double-click it in your Downloads folder to open in Chrome/Edge.');
+    });
+
+    // Initial Render
+    renderQuickTopics();
+    renderSavedNotes();
+  </script>
+
+</body></html>
